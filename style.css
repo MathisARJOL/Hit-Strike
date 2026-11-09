@@ -95,10 +95,81 @@ input:focus, select:focus, .bouton:focus-visible { outline: 2px solid var(--vert
 .erreur { color: var(--erreur); font-weight: bold; }
 .ok { color: var(--vert); font-weight: bold; }
 
-footer { padding: 25px; color: #00d9ff; font-size: 14px; border-top: 1px solid var(--bordure); }
+
+
+.site-footer {
+    background: transparent;
+    padding: 20px;
+}
+
+.footer-content {
+    max-width: 1000px;       
+    margin: 0 auto;          
+    text-align: center;
+    color: var(--vert);      
+    font-family: Arial, sans-serif;
+    background-color: var(--box); 
+    border: 1px solid var(--bordure);
+    border-radius: 6px;      
+    padding: 25px 30px;      
+}
 
 
 
+.footer-content h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.1rem;
+}
+
+.footer-warning {
+    margin: 0 0 15px 0;
+    font-size: 0.9rem;
+}
+
+/* Style pour l'adresse et l'email */
+.footer-info {
+    font-size: 0.9rem;
+    color: #b0bec5;          /* Une couleur gris clair pour détacher l'adresse du titre */
+}
+
+.footer-info a {
+    color: #b0bec5;
+    text-decoration: none;
+}
+
+.footer-info a:hover {
+    text-decoration: underline;
+    color: #8bc34a;          /* Le lien devient vert au survol */
+}
+
+.footer-info .separator {
+    margin: 0 10px;
+    color: #8bc34a;
+}
+
+
+
+
+
+
+
+
+.conteneur-date {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+
+.conteneur-date::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% - 40px); 
+    height: 100%;
+    cursor: pointer;
+    pointer-events: none; /* <--- AJOUTEZ CETTE LIGNE */
+}
 
 
 
