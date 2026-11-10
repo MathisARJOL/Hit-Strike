@@ -1,5 +1,5 @@
 <?php 
-require_once 'fonction.php';
+require_once 'BDD.php';
 
 
 if (!utilisateurConnecte()) {

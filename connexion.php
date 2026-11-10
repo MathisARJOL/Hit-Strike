@@ -1,24 +1,24 @@
 <?php
-// 1. On inclut les fonctions pour vérifier la connexion
-require_once 'fonction.php';
+
+
+require_once 'BDD.php';
 
 $message = "";
 $classeMessage = "";
 
-// 2. Traitement du formulaire de connexion
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email = $_POST['email'] ?? '';
     $mdp = $_POST['mdp'] ?? '';
 
-    // Appel de la fonction de connexion présente dans fonction.php
+
     $resultat = connecterUtilisateur($email, $mdp);
 
     $message = $resultat['message'];
     $classeMessage = $resultat['statut'] === "ok" ? "ok" : "erreur";
 
-    // Si la connexion réussit, on redirige vers l'accueil après 2 secondes
     if ($resultat['statut'] === "ok") {
-        header("Refresh: 2; url=index.php");
+        header("Refresh: 1; url=index.php");
     }
 }
 ?>
