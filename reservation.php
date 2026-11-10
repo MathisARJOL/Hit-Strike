@@ -49,3 +49,23 @@
 <script src="script.js"></script>
 </body>
 </html>
+
+
+
+
+
+//maitre partout//
+<?php
+require_once 'BDD.php';
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+function utilisateurConnecte() {
+    return $_SESSION['connecte'] ?? null;
+}
+
+
+
+

@@ -1,3 +1,10 @@
+<?php
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+require_once 'BDD.php'; 
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,8 +21,17 @@
             <li><a href="index.php">Accueil</a></li>
             <li><a href="terrain.php">Location de terrain</a></li>
             <li><a href="equipements.php">Location d'équipements</a></li>
-            <li id="lien-resa" hidden><a href="reservation.php">Mes réservations</a></li>
-            <li id="lien-compte"><a href="connexion.php">Connexion</a></li>
+            
+            <?php if (utilisateurConnecte()): ?>
+                <!-- S'il est connecté : on montre ses réservations et son compte -->
+                <li><a href="reservation.php">Mes réservations</a></li>
+                <li><a href="compte.php">Mon compte (<?php echo htmlspecialchars($_SESSION['prenom']); ?>)</a></li>
+                <li><a href="deconnexion.php" style="color: var(--erreur);">Déconnexion</a></li>
+            <?php else: ?>
+                <!-- S'il n'est pas connecté : on montre le bouton Connexion -->
+                <li><a href="connexion.php">Connexion</a></li>
+                <li><a href="inscription.php">Inscription</a></li>
+            <?php endif; ?>
         </ul>
     </nav>
 </header>

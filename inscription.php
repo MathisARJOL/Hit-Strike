@@ -69,3 +69,86 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <script src="script.js"></script>
 </body>
 </html>
+
+
+
+
+
+
+//maitre partout//
+<?php
+require_once 'BDD.php';
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+function utilisateurConnecte() {
+    return $_SESSION['connecte'] ?? null;
+}
+
+
+
+
+
+
+// ---------- Page INSCRIPTION ----------
+function inscrireUtilisateur($nom, $prenom, $email, $naissance, $mdp, $mdp2) {
+    global $bdd;
+    
+    $nom = trim($nom);
+    $prenom = trim($prenom);
+    $email = trim($email);
+
+ 
+    $dateNaissance = new DateTime($naissance);
+    $aujourdhui = new DateTime();
+    $age = $aujourdhui->diff($dateNaissance)->y;
+
+
+
+
+
+
+
+
+
+    $req = $bdd->prepare("SELECT id FROM utilisateurs WHERE email = ?");
+    $req->execute([$email]);
+    $dejaPris = $req->fetch();
+
+
+
+
+
+
+    if ($age < 18) {
+        return ["statut" => "erreur", "message" => "L'accès est réservé aux personnes majeures."];
+    }
+    if (strlen($mdp) < 8) {
+        return ["statut" => "erreur", "message" => "Le mot de passe doit faire au moins 8 caractères."];
+    }
+    if ($mdp !== $mdp2) {
+        return ["statut" => "erreur", "message" => "Les deux mots de passe sont différents."];
+    }
+    if ($dejaPris) {
+        return ["statut" => "erreur", "message" => "Cet email possède déjà un compte."];
+    }
+
+
+
+
+
+
+
+// enregistrement du nouvel utilisateur
+    $mdpHache = password_hash($mdp, PASSWORD_DEFAULT);
+    $insert = $bdd->prepare("INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, date_naissance) VALUES (?, ?, ?, ?, ?)");
+    $insert->execute([$nom, $prenom, $email, $mdpHache, $naissance]);
+
+
+    //marche pas //
+    return ["statut" => "ok", "message" => "Inscription réussie."];
+}
+
+?>

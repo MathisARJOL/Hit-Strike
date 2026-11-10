@@ -23,7 +23,6 @@
     <a class="bouton bouton-sec" href="inscription.php">Créer un compte</a>
 </section>
 </main>
-
 <?php include 'includes/footer.php'; ?>
 <script src="script.js"></script>
 </body>
