@@ -19,3 +19,14 @@
 <script src="script.js"></script>
 </body>
 </html>
+<?php 
+function connecterUtilisateur($email, $mdp) {
+    global $bdd;
+    $email = trim($email);
+
+    // SQL : Récupérer l'utilisateur par son email
+    $req = $bdd->prepare("SELECT * FROM utilisateurs WHERE email = ?");
+    $req->execute([$email]);
+
+}
+?>
