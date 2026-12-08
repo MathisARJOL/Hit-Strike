@@ -130,7 +130,7 @@ function ajouterReservation($terrainId, $formuleId, $date, $creneau) {
             }
         }
     }
-
+    
     $insert = $bdd->prepare("INSERT INTO reservations (utilisateur_id, terrain_id, formule_id, date_resa, creneau) VALUES (?, ?, ?, ?, ?)");
     $insert->execute([$userId, $terrainId, $formuleId, $date, $creneau]);
 
@@ -167,4 +167,16 @@ function annulerReservation($id) {
 function libelleCreneau($creneau) {
     $libelles = ['matin' => 'Matinée', 'apres-midi' => 'Après-midi', 'journee' => 'Journée complète'];
     return $libelles[$creneau] ?? $creneau;
+}
+
+// ---------- Sécurité CSRF ----------
+function genererTokenCSRF() {
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function verifierTokenCSRF($token) {
+    return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token ?? '');
 }

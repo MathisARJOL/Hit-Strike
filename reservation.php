@@ -6,21 +6,27 @@ $message = "";
 $classeMessage = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    if (isset($_POST['annuler'])) {
-        annulerReservation($_POST['annuler']);
-        $message = "Réservation annulée.";
-        $classeMessage = "ok";
+    if (!verifierTokenCSRF($_POST['csrf_token'] ?? '')) {
+        $message = "Erreur de sécurité (jeton invalide). Veuillez recharger la page.";
+        $classeMessage = "erreur";
     } else {
-        $resultat = ajouterReservation(
-            $_POST['terrain'] ?? '',
-            $_POST['formule'] ?? '',
-            $_POST['date_resa'] ?? '',
-            $_POST['creneau'] ?? ''
-        );
-        $message = $resultat['message'];
-        $classeMessage = $resultat['statut'] === "ok" ? "ok" : "erreur";
+        if (isset($_POST['annuler'])) {
+            annulerReservation($_POST['annuler']);
+            $message = "Réservation annulée.";
+            $classeMessage = "ok";
+        } else {
+            $resultat = ajouterReservation(
+                $_POST['terrain'] ?? '',
+                $_POST['formule'] ?? '',
+                $_POST['date_resa'] ?? '',
+                $_POST['creneau'] ?? ''
+            );
+            $message = $resultat['message'];
+            $classeMessage = $resultat['statut'] === "ok" ? "ok" : "erreur";
+        }
     }
 }
+
 
 $terrains = recupererTerrains();
 $formules = recupererFormules();
@@ -36,22 +42,26 @@ $reservations = recupererReservationsUtilisateur();
         <h2>Nouvelle réservation</h2>
         <p id="message" class="<?php echo $classeMessage; ?>"><?php echo htmlspecialchars($message); ?></p>
         <form id="form-resa" method="POST" action="reservation.php">
-            <label for="terrain">Terrain</label>
-            <select id="terrain" name="terrain">
-                <option value="">Aucun</option>
-                <?php foreach ($terrains as $t): ?>
-                    <option value="<?php echo (int) $t['id']; ?>"><?php echo htmlspecialchars($t['nom']); ?></option>
-                <?php endforeach; ?>
-            </select>
+            <input type="hidden" name="csrf_token" value="<?php echo genererTokenCSRF(); ?>">
+           <label for="terrain">Terrain</label>
+<select id="terrain" name="terrain">
+    <option value="" data-prix="0">Aucun (0 €)</option>
+    <?php foreach ($terrains as $t): ?>
+        <option value="<?php echo (int) $t['id']; ?>" data-prix="<?php echo (float) $t['prix']; ?>">
+            <?php echo htmlspecialchars($t['nom']) . ' (' . (float) $t['prix'] . ' €)'; ?>
+        </option>
+    <?php endforeach; ?>
+</select>
 
-            <label for="formule">Équipement</label>
-            <select id="formule" name="formule">
-                <option value="">Aucun</option>
-                <?php foreach ($formules as $f): ?>
-                    <option value="<?php echo (int) $f['id']; ?>"><?php echo htmlspecialchars($f['nom']); ?></option>
-                <?php endforeach; ?>
-            </select>
-
+<label for="formule">Équipement</label>
+<select id="formule" name="formule">
+    <option value="" data-prix="0">Aucun (0 €)</option>
+    <?php foreach ($formules as $f): ?>
+        <option value="<?php echo (int) $f['id']; ?>" data-prix="<?php echo (float) $f['prix']; ?>">
+            <?php echo htmlspecialchars($f['nom']) . ' (' . (float) $f['prix'] . ' €)'; ?>
+        </option>
+    <?php endforeach; ?>
+</select>
             <label for="date_resa">Date</label>
             <div class="conteneur-date">
                 <input type="date" onclick="this.showPicker()" id="date_resa" name="date_resa"
@@ -65,7 +75,11 @@ $reservations = recupererReservationsUtilisateur();
                 <option value="journee">Journée complète</option>
             </select>
 
+            <p style="margin-top: 15px; font-size: 18px;">
+                <strong>Total estimé : <span id="prix-total" style="color: var(--vert);">0</span> €</strong>
+            </p>
             <button type="submit" class="bouton">Réserver</button>
+
         </form>
     </section>
 
@@ -86,17 +100,17 @@ $reservations = recupererReservationsUtilisateur();
                             <td><?php echo htmlspecialchars($r['terrain_nom'] ?? 'Aucun'); ?></td>
                             <td><?php echo htmlspecialchars($r['formule_nom'] ?? 'Aucun'); ?></td>
                             <td>
-                                <form method="POST" action="reservation.php" onsubmit="return confirm('Annuler cette réservation ?');">
-                                    <button type="submit" name="annuler" value="<?php echo (int) $r['id']; ?>" class="bouton bouton-sec">Annuler</button>
+                               <form method="POST" action="reservation.php" onsubmit="return confirm('Annuler cette réservation ?');">
+                                 <input type="hidden" name="csrf_token" value="<?php echo genererTokenCSRF(); ?>">
+                                 <button type="submit" name="annuler" value="<?php echo (int) $r['id']; ?>" class="bouton bouton-sec">Annuler</button>
                                 </form>
-                            </td>
-                        </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
         <?php endif; ?>
     </section>
 </main>
+<script src="JavaScript.js"></script>
 <?php include 'includes/footer.php'; ?>
 </body>
 </html>

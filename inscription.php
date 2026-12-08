@@ -6,25 +6,30 @@ $message = "";
 $classeMessage = "";
 
 // 2. On traite les données si le formulaire est soumis
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $nom = $_POST['nom'] ?? '';
-    $prenom = $_POST['prenom'] ?? '';
-    $email = $_POST['email'] ?? '';
-    $naissance = $_POST['naissance'] ?? '';
-    $mdp = $_POST['mdp'] ?? '';
-    $mdp2 = $_POST['mdp2'] ?? '';
+    if (!verifierTokenCSRF($_POST['csrf_token'] ?? '')) {
+        $message = "Erreur de sécurité (jeton invalide). Veuillez recharger la page.";
+        $classeMessage = "erreur";
+    } else {
+        $nom = $_POST['nom'] ?? '';
+        $prenom = $_POST['prenom'] ?? '';
+        $email = $_POST['email'] ?? '';
+        $naissance = $_POST['naissance'] ?? '';
+        $mdp = $_POST['mdp'] ?? '';
+        $mdp2 = $_POST['mdp2'] ?? '';
 
-    // Appel de la fonction d'inscription
-    $resultat = inscrireUtilisateur($nom, $prenom, $email, $naissance, $mdp, $mdp2);
+        $resultat = inscrireUtilisateur($nom, $prenom, $email, $naissance, $mdp, $mdp2);
 
-    $message = $resultat['message'];
-    $classeMessage = $resultat['statut'] === "ok" ? "ok" : "erreur";
+        $message = $resultat['message'];
+        $classeMessage = $resultat['statut'] === "ok" ? "ok" : "erreur";
 
-    // Si l'inscription réussit, on redirige vers la page de connexion après 2 secondes
-    if ($resultat['statut'] === "ok") {
-        header("Refresh: 2; url=connexion.php");
+        if ($resultat['statut'] === "ok") {
+            header("Refresh: 2; url=connexion.php");
+        }
     }
 }
+
 ?>
 <?php $titre = 'Inscription'; include 'includes/header.php'; ?>
 <main>
@@ -40,6 +45,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         
         <!-- 4. Ajout de method="POST" pour envoyer les données de manière sécurisée -->
         <form id="form-inscription" method="POST" action="inscription.php">
+            <input type="hidden" name="csrf_token" value="<?php echo genererTokenCSRF(); ?>">
+
             <label for="nom">Nom</label>
             <input type="text" id="nom" name="nom" required>
 

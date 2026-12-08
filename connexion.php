@@ -8,19 +8,24 @@ $classeMessage = "";
 
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $email = $_POST['email'] ?? '';
-    $mdp = $_POST['mdp'] ?? '';
+    if (!verifierTokenCSRF($_POST['csrf_token'] ?? '')) {
+        $message = "Erreur de sécurité (jeton invalide). Veuillez recharger la page.";
+        $classeMessage = "erreur";
+    } else {
+        $email = $_POST['email'] ?? '';
+        $mdp = $_POST['mdp'] ?? '';
 
+        $resultat = connecterUtilisateur($email, $mdp);
 
-    $resultat = connecterUtilisateur($email, $mdp);
+        $message = $resultat['message'];
+        $classeMessage = $resultat['statut'] === "ok" ? "ok" : "erreur";
 
-    $message = $resultat['message'];
-    $classeMessage = $resultat['statut'] === "ok" ? "ok" : "erreur";
-
-    if ($resultat['statut'] === "ok") {
-        header("Refresh: 1; url=index.php");
+        if ($resultat['statut'] === "ok") {
+            header("Refresh: 1; url=index.php");
+        }
     }
 }
+
 ?>
 <?php $titre = 'Connexion'; include 'includes/header.php'; ?>
 <main>
@@ -35,6 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         
         <!-- Ajout de la méthode POST et des attributs name obligatoires pour PHP -->
         <form id="form-connexion" method="POST" action="connexion.php">
+            <input type="hidden" name="csrf_token" value="<?php echo genererTokenCSRF(); ?>">
             <label for="email">Email</label>
             <input type="email" id="email" name="email" required autofocus>
             
