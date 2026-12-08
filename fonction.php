@@ -95,47 +95,64 @@ function recupererFormules() {
     return $bdd->query("SELECT id, nom, prix FROM formules ORDER BY id")->fetchAll();
 }
 
-function ajouterReservation($terrainId, $formuleId, $date, $creneau) {
+function ajouterReservation($terrain, $formule, $date, $creneau, $supplements = []) {
     global $bdd;
     $userId = utilisateurConnecte();
+    if (!$userId) return ["statut" => "erreur", "message" => "Vous devez être connecté."];
 
-    if (!$userId) {
-        return ["statut" => "erreur", "message" => "Vous devez être connecté."];
-    }
+    $terrainId = $terrain === "" ? null : (int)$terrain;
+    $formuleId = $formule === "" ? null : (int)$formule;
 
-    $terrainId = $terrainId !== '' && $terrainId !== null ? (int) $terrainId : null;
-    $formuleId = $formuleId !== '' && $formuleId !== null ? (int) $formuleId : null;
-
-    if ($terrainId === null && $formuleId === null) {
-        return ["statut" => "erreur", "message" => "Choisissez un terrain et/ou une formule d'équipement."];
+    if (!$terrainId && !$formuleId) {
+        return ["statut" => "erreur", "message" => "Choisissez au moins un terrain ou un équipement."];
     }
-    if (!in_array($creneau, ['matin', 'apres-midi', 'journee'], true)) {
-        return ["statut" => "erreur", "message" => "Créneau invalide."];
-    }
-    $d = DateTime::createFromFormat('Y-m-d', $date);
-    if (!$d || $d->format('Y-m-d') !== $date) {
-        return ["statut" => "erreur", "message" => "Date invalide."];
-    }
-    if ($date < date('Y-m-d')) {
-        return ["statut" => "erreur", "message" => "La date ne peut pas être dans le passé."];
+    if (empty($date) || empty($creneau)) {
+        return ["statut" => "erreur", "message" => "La date et le créneau sont obligatoires."];
     }
 
-    // Le terrain est-il déjà pris sur ce créneau ?
-    if ($terrainId !== null) {
-        $req = $bdd->prepare("SELECT creneau FROM reservations WHERE terrain_id = ? AND date_resa = ?");
-        $req->execute([$terrainId, $date]);
-        foreach ($req->fetchAll() as $r) {
-            if ($r['creneau'] === $creneau || $r['creneau'] === 'journee' || $creneau === 'journee') {
-                return ["statut" => "erreur", "message" => "Ce terrain est déjà réservé sur ce créneau."];
+    // Calcul sécurisé des suppléments
+    $tarifsSupplements = [
+        'Glock 17 (5 €)' => 5,
+        'Shotgun (10 €)' => 10,
+        'Grenade (5 €)' => 5,
+        'Gilet tactique (5 €)' => 5
+    ];
+    $supplementsValides = [];
+    $prixSupplements = 0;
+
+    if (is_array($supplements)) {
+        foreach ($supplements as $supp) {
+            if (isset($tarifsSupplements[$supp])) {
+                $supplementsValides[] = $supp;
+                $prixSupplements += $tarifsSupplements[$supp];
             }
         }
     }
-    
-    $insert = $bdd->prepare("INSERT INTO reservations (utilisateur_id, terrain_id, formule_id, date_resa, creneau) VALUES (?, ?, ?, ?, ?)");
-    $insert->execute([$userId, $terrainId, $formuleId, $date, $creneau]);
+    $texteSupplements = !empty($supplementsValides) ? implode(', ', $supplementsValides) : null;
+
+    // Vérification de disponibilité (gère les conflits journée vs matin/après-midi)
+    if (!empty($terrainId)) {
+        if ($creneau === 'journee') {
+            $sqlVerif = "SELECT id FROM reservations WHERE terrain_id = ? AND date_resa = ?";
+            $stmtVerif = $bdd->prepare($sqlVerif);
+            $stmtVerif->execute([$terrainId, $date]);
+        } else {
+            $sqlVerif = "SELECT id FROM reservations WHERE terrain_id = ? AND date_resa = ? AND (creneau = ? OR creneau = 'journee')";
+            $stmtVerif = $bdd->prepare($sqlVerif);
+            $stmtVerif->execute([$terrainId, $date, $creneau]);
+        }
+
+        if ($stmtVerif->fetch()) {
+            return ["statut" => "erreur", "message" => "Ce terrain est déjà réservé sur ce créneau (ou sur la journée complète)."];
+        }
+    }
+
+    $insert = $bdd->prepare("INSERT INTO reservations (utilisateur_id, terrain_id, formule_id, supplements, prix_supplements, date_resa, creneau) VALUES (?, ?, ?, ?, ?, ?, ?)");
+    $insert->execute([$userId, $terrainId, $formuleId, $texteSupplements, $prixSupplements, $date, $creneau]);
 
     return ["statut" => "ok", "message" => "Réservation enregistrée."];
 }
+
 
 function recupererReservationsUtilisateur() {
     global $bdd;
@@ -143,7 +160,9 @@ function recupererReservationsUtilisateur() {
     if (!$userId) return [];
 
     $req = $bdd->prepare("
-        SELECT r.id, r.date_resa, r.creneau, t.nom AS terrain_nom, f.nom AS formule_nom
+        SELECT r.id, r.date_resa, r.creneau, r.supplements, r.prix_supplements,
+               t.nom AS terrain_nom, t.prix AS terrain_prix, 
+               f.nom AS formule_nom, f.prix AS formule_prix
         FROM reservations r
         LEFT JOIN terrains t ON r.terrain_id = t.id
         LEFT JOIN formules f ON r.formule_id = f.id
@@ -153,6 +172,7 @@ function recupererReservationsUtilisateur() {
     $req->execute([$userId]);
     return $req->fetchAll();
 }
+
 
 function annulerReservation($id) {
     global $bdd;

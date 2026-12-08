@@ -7,7 +7,7 @@
             <span class="separator">-</span>
             <span><a href="mailto:contact@hitstrike.com">contact@hitstrike.com</a></span>
             <span class="separator">-</span>
-            <span><a href="télephone:08.36.30.36.30">08.36.30.36.30</a></span>
+            <a href="tel:+33836303630">08.36.30.36.30</a>
         </div>
     </div>
 </footer>

@@ -15,12 +15,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $message = "Réservation annulée.";
             $classeMessage = "ok";
         } else {
-            $resultat = ajouterReservation(
-                $_POST['terrain'] ?? '',
-                $_POST['formule'] ?? '',
-                $_POST['date_resa'] ?? '',
-                $_POST['creneau'] ?? ''
-            );
+$resultat = ajouterReservation(
+    $_POST['terrain'] ?? '',
+    $_POST['formule'] ?? '',
+    $_POST['date_resa'] ?? '',
+    $_POST['creneau'] ?? '',
+    $_POST['supplements'] ?? []
+);
             $message = $resultat['message'];
             $classeMessage = $resultat['statut'] === "ok" ? "ok" : "erreur";
         }
@@ -37,7 +38,6 @@ $reservations = recupererReservationsUtilisateur();
     <section class="box2">
         <h1>Réservations</h1>
     </section>
-
     <section class="box box-form">
         <h2>Nouvelle réservation</h2>
         <p id="message" class="<?php echo $classeMessage; ?>"><?php echo htmlspecialchars($message); ?></p>
@@ -52,7 +52,6 @@ $reservations = recupererReservationsUtilisateur();
         </option>
     <?php endforeach; ?>
 </select>
-
 <label for="formule">Équipement</label>
 <select id="formule" name="formule">
     <option value="" data-prix="0">Aucun (0 €)</option>
@@ -62,6 +61,21 @@ $reservations = recupererReservationsUtilisateur();
         </option>
     <?php endforeach; ?>
 </select>
+<label>Suppléments (optionnel)</label>
+<div style="text-align: left; max-width: 400px; margin: 5px auto 15px;">
+    <label style="display: block; font-weight: normal; cursor: pointer;">
+        <input type="checkbox" class="option-supp" name="supplements[]" value="Glock 17 (5 €)" data-prix="5"> Glock 17 (+5 €)
+    </label>
+    <label style="display: block; font-weight: normal; cursor: pointer;">
+        <input type="checkbox" class="option-supp" name="supplements[]" value="Shotgun (10 €)" data-prix="10"> Shotgun (+10 €)
+    </label>
+    <label style="display: block; font-weight: normal; cursor: pointer;">
+        <input type="checkbox" class="option-supp" name="supplements[]" value="Grenade (5 €)" data-prix="5"> Grenade (+5 €)
+    </label>
+    <label style="display: block; font-weight: normal; cursor: pointer;">
+        <input type="checkbox" class="option-supp" name="supplements[]" value="Gilet tactique (5 €)" data-prix="5"> Gilet tactique (+5 €)
+    </label>
+</div>
             <label for="date_resa">Date</label>
             <div class="conteneur-date">
                 <input type="date" onclick="this.showPicker()" id="date_resa" name="date_resa"
@@ -90,7 +104,14 @@ $reservations = recupererReservationsUtilisateur();
         <?php else: ?>
             <table id="liste-resa">
                 <thead>
-                    <tr><th>Date</th><th>Créneau</th><th>Terrain</th><th>Équipement</th><th></th></tr>
+                <tr>
+    <th>Date</th>
+    <th>Créneau</th>
+    <th>Terrain</th>
+    <th>Équipement</th>
+    <th>Prix</th>
+    <th>Action</th>
+</tr>
                 </thead>
                 <tbody>
                     <?php foreach ($reservations as $r): ?>
@@ -98,12 +119,24 @@ $reservations = recupererReservationsUtilisateur();
                             <td><?php echo htmlspecialchars(date('d/m/Y', strtotime($r['date_resa']))); ?></td>
                             <td><?php echo htmlspecialchars(libelleCreneau($r['creneau'])); ?></td>
                             <td><?php echo htmlspecialchars($r['terrain_nom'] ?? 'Aucun'); ?></td>
-                            <td><?php echo htmlspecialchars($r['formule_nom'] ?? 'Aucun'); ?></td>
-                            <td>
-                               <form method="POST" action="reservation.php" onsubmit="return confirm('Annuler cette réservation ?');">
-                                 <input type="hidden" name="csrf_token" value="<?php echo genererTokenCSRF(); ?>">
-                                 <button type="submit" name="annuler" value="<?php echo (int) $r['id']; ?>" class="bouton bouton-sec">Annuler</button>
-                                </form>
+<td>
+    <?php echo htmlspecialchars($r['formule_nom'] ?? 'Aucun'); ?>
+    <?php if (!empty($r['supplements'])): ?>
+        <br><small style="color: #aaa;">+ <?php echo htmlspecialchars($r['supplements']); ?></small>
+    <?php endif; ?>
+</td>
+<td><?php echo (float)($r['terrain_prix'] ?? 0) + (float)($r['formule_prix'] ?? 0) + (float)($r['prix_supplements'] ?? 0); ?> €</td>
+
+<td>
+    <?php if (strtotime($r['date_resa']) >= strtotime('today')): ?>
+        <form method="POST" action="reservation.php" onsubmit="return confirm('Annuler cette réservation ?');">
+            <input type="hidden" name="csrf_token" value="<?php echo genererTokenCSRF(); ?>">
+            <button type="submit" name="annuler" value="<?php echo (int) $r['id']; ?>" class="bouton bouton-sec">Annuler</button>
+        </form>
+    <?php else: ?>
+        <span>Terminée</span>
+    <?php endif; ?>
+</td>
                     <?php endforeach; ?>
                 </tbody>
             </table>

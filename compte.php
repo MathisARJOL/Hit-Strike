@@ -48,6 +48,8 @@ $mes_reservations = $req->fetchAll();
                         <th>Créneau</th>
                         <th>Terrain</th>
                         <th>Équipement</th>
+                        <th>Prix</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -56,8 +58,18 @@ $mes_reservations = $req->fetchAll();
                             <td><?php echo htmlspecialchars(date('d/m/Y', strtotime($resa['date_resa']))); ?></td>
                             <td><?php echo htmlspecialchars(libelleCreneau($resa['creneau'])); ?></td>
                             <td><?php echo htmlspecialchars($resa['terrain_nom'] ?? 'Aucun'); ?></td>
-                            <td><?php echo htmlspecialchars($resa['formule_nom'] ?? 'Aucun'); ?></td>
-                        </tr>
+<td>
+    <?php echo htmlspecialchars($resa['formule_nom'] ?? 'Aucun'); ?>
+    <?php if (!empty($resa['supplements'])): ?>
+        <br><small style="color: #aaa;">+ <?php echo htmlspecialchars($resa['supplements']); ?></small>
+    <?php endif; ?>
+</td>
+<td><?php echo (float)($resa['terrain_prix'] ?? 0) + (float)($resa['formule_prix'] ?? 0) + (float)($resa['prix_supplements'] ?? 0); ?> €</td>
+<td>
+    <a href="reservation.php" class="bouton bouton-sec">Gérer</a>
+</td>
+</tr>
+
                     <?php endforeach; ?>
                 </tbody>
             </table>
