@@ -1,5 +1,5 @@
 <?php 
-require_once 'BDD.php';
+require_once 'fonction.php';
 
 
 if (!utilisateurConnecte()) {
@@ -8,7 +8,6 @@ if (!utilisateurConnecte()) {
 }
 
 
-global $bdd;
 $id_utilisateur = $_SESSION['connecte'];
 
 $req = $bdd->prepare("
@@ -23,7 +22,7 @@ $req->execute([$id_utilisateur]);
 $mes_reservations = $req->fetchAll();
 ?>
 
-<?php include 'includes/header.php'; ?>
+<?php $titre = 'Mon compte'; include 'includes/header.php'; ?>
 <main>
     <section class="box2">
         <h1>Mon Espace Personnel</h1>
@@ -55,17 +54,16 @@ $mes_reservations = $req->fetchAll();
                     <?php foreach ($mes_reservations as $resa): ?>
                         <tr>
                             <td><?php echo htmlspecialchars(date('d/m/Y', strtotime($resa['date_resa']))); ?></td>
-                            <td><?php echo htmlspecialchars(ucfirst($resa['creneau'])); ?></td>
+                            <td><?php echo htmlspecialchars(libelleCreneau($resa['creneau'])); ?></td>
                             <td><?php echo htmlspecialchars($resa['terrain_nom'] ?? 'Aucun'); ?></td>
                             <td><?php echo htmlspecialchars($resa['formule_nom'] ?? 'Aucun'); ?></td>
                         </tr>
-                    <?php endstyle; ?>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         <?php endif; ?>
     </section>
 </main>
 <?php include 'includes/footer.php'; ?>
-<script src="script.js"></script>
 </body>
 </html>

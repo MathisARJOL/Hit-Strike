@@ -1,4 +1,4 @@
-<?php include 'includes/header.php'; ?>
+<?php $titre = 'Accueil'; include 'includes/header.php'; ?>
 <main>
     <section class="box2">
 <h1>Hit Strike</h1>
@@ -19,11 +19,14 @@
 <section class="box">
     <h2>Réserver</h2>
     <p>La réservation d'un terrain ou d'un équipement est réservée aux membres connectés.</p>
-    <a class="bouton" href="connexion.php">Se connecter</a>
-    <a class="bouton bouton-sec" href="inscription.php">Créer un compte</a>
+    <?php if (utilisateurConnecte()): ?>
+        <a class="bouton" href="reservation.php">Réserver un créneau</a>
+    <?php else: ?>
+        <a class="bouton" href="connexion.php">Se connecter</a>
+        <a class="bouton bouton-sec" href="inscription.php">Créer un compte</a>
+    <?php endif; ?>
 </section>
 </main>
 <?php include 'includes/footer.php'; ?>
-<script src="script.js"></script>
 </body>
 </html>

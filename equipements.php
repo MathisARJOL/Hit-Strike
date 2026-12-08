@@ -1,4 +1,4 @@
-<?php include 'includes/header.php'; ?>
+<?php $titre = 'Équipements'; include 'includes/header.php'; ?>
 <main>
     <section class="box">
 <h1>Location d'équipements</h1>
@@ -58,6 +58,5 @@
 </section>
 </main>
 <?php include 'includes/footer.php'; ?>
-<script src="script.js"></script>
 </body>
 </html>

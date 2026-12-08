@@ -1,4 +1,4 @@
-<?php include 'includes/header.php'; ?>
+<?php $titre = 'Terrains'; include 'includes/header.php'; ?>
 <main>
     <section class="box2">
 <h1>Location des terrains</h1>
@@ -40,6 +40,5 @@
 </section>
 </main>
 <?php include 'includes/footer.php'; ?>
-<script src="script.js"></script>
 </body>
 </html>

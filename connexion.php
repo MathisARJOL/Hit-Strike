@@ -1,7 +1,7 @@
 <?php
 
 
-require_once 'BDD.php';
+require_once 'fonction.php';
 
 $message = "";
 $classeMessage = "";
@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 ?>
-<?php include 'includes/header.php'; ?>
+<?php $titre = 'Connexion'; include 'includes/header.php'; ?>
 <main>
     <section class="box2">
         <h1>Connexion</h1>
@@ -30,7 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <section class="box box-form">
         <!-- Affichage dynamique du message de succès ou d'erreur -->
         <p id="message" class="<?php echo $classeMessage; ?>">
-            <?php echo $message; ?>
+            <?php echo htmlspecialchars($message); ?>
         </p>
         
         <!-- Ajout de la méthode POST et des attributs name obligatoires pour PHP -->
@@ -47,6 +47,5 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </section>
 </main>
 <?php include 'includes/footer.php'; ?>
-<script src="script.js"></script>
 </body>
 </html>

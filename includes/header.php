@@ -1,16 +1,13 @@
 <?php
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require_once 'BDD.php'; 
+require_once __DIR__ . '/../fonction.php';   // charge BDD.php + session + fonctions
+$titre = $titre ?? 'Hit Strike';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Connexion - Hit Strike</title>
+<title><?php echo htmlspecialchars($titre); ?> - Hit Strike</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,21 +18,14 @@ require_once 'BDD.php';
             <li><a href="index.php">Accueil</a></li>
             <li><a href="terrain.php">Location de terrain</a></li>
             <li><a href="equipements.php">Location d'équipements</a></li>
-            
-
-
-//un prob ici je sait pas pouquoir mais il est ici
             <?php if (utilisateurConnecte()): ?>
                 <li><a href="reservation.php">Mes réservations</a></li>
-                <li><a href="compte.php">Mon compte (<?php echo htmlspecialchars($_SESSION['prenom']); ?>)</a></li>
+                <li><a href="compte.php">Mon compte (<?php echo htmlspecialchars($_SESSION['prenom'] ?? ''); ?>)</a></li>
                 <li><a href="deconnexion.php" style="color: var(--erreur);">Déconnexion</a></li>
-
-
-
-<?php else: ?>
-<li><a href="connexion.php">Connexion</a></li>
-<li><a href="inscription.php">Inscription</a></li>
-<?php endif; ?>
-</ul>
-</nav>
+            <?php else: ?>
+                <li><a href="connexion.php">Connexion</a></li>
+                <li><a href="inscription.php">Inscription</a></li>
+            <?php endif; ?>
+        </ul>
+    </nav>
 </header>
